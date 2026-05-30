@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bot de Soporte IT</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 18px;
+    color: #1a1a2e;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    height: 620px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  #header {
+    background: #185FA5;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #header .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  #header .name { color: #fff; font-size: 15px; font-weight: bold; }
+  #header .status { color: rgba(255,255,255,0.8); font-size: 12px; }
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f7f8fa;
+  }
+  .msg { max-width: 80%; display: flex; flex-direction: column; gap: 3px; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .bot .bubble {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    color: #1a1a1a;
+    border-bottom-left-radius: 4px;
+  }
+  .user .bubble {
+    background: #185FA5;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-time { font-size: 11px; color: #999; }
+  .bot .msg-time { margin-left: 4px; }
+  .user .msg-time { align-self: flex-end; margin-right: 4px; }
+  .options-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .opt-btn {
+    background: #fff;
+    border: 1px solid #185FA5;
+    color: #185FA5;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .opt-btn:hover { background: #e8f0fb; }
+  .opt-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  #input-area {
+    padding: 12px 16px;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    background: #fff;
+  }
+  #user-input {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 14px;
+    outline: none;
+    background: #f7f8fa;
+  }
+  #user-input:focus { border-color: #185FA5; }
+  #send-btn {
+    background: #185FA5;
+    border: none;
+    border-radius: 50%;
+    width: 38px; height: 38px;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #send-btn:hover { background: #0C447C; }
+  .typing {
+    display: flex; gap: 4px; align-items: center;
+    padding: 12px 14px;
+  }
+  .typing span {
+    width: 7px; height: 7px;
+    background: #bbb;
+    border-radius: 50%;
+    animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+  .ticket-card {
+    background: #f0f4f8;
+    border: 1px solid #d0dce8;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .ticket-card .tk-row {
+    display: flex; justify-content: space-between;
+    padding: 3px 0; border-bottom: 1px solid #e0e8f0;
+  }
+  .ticket-card .tk-row:last-child { border-bottom: none; }
+  .ticket-card .tk-label { color: #666; }
+  .ticket-card .tk-val { font-weight: bold; color: #1a1a1a; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .badge-green { background: #d4edda; color: #155724; }
+  .badge-amber { background: #fff3cd; color: #856404; }
+
+  #db-panel {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 16px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    overflow: hidden;
+  }
+  #db-panel summary {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #185FA5;
+    cursor: pointer;
+    background: #f0f4f8;
+    border-bottom: 1px solid #ddd;
+  }
+  #db-panel table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  #db-panel th {
+    background: #e8f0fb;
+    color: #185FA5;
+    padding: 6px 10px;
+    text-align: left;
+    font-weight: bold;
+  }
+  #db-panel td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #333;
+  }
+  #db-panel tr:last-child td { border-bottom: none; }
+  #db-panel .empty { padding: 10px; color: #999; font-style: italic; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>🖥️ Bot de Soporte IT</h1>
+
+<div id="app">
+  <div id="header">
+    <div class="avatar">🎧</div>
+    <div>
+      <div class="name">Asistente de Soporte IT</div>
+      <div class="status">● En línea</div>
+    </div>
+  </div>
+  <div id="chat"></div>
+  <div id="input-area">
+    <input id="user-input" type="text" placeholder="Escribí tu respuesta..." autocomplete="off" />
+    <button id="send-btn">➤</button>
+  </div>
+</div>
+
+<details id="db-panel">
+  <summary>📋 Ver base de datos — Tickets (bd/tickets.csv)</summary>
+  <table id="tickets-table">
+    <thead>
+      <tr>
+        <th>N° Ticket</th>
+        <th>Nombre</th>
+        <th>Área</th>
+        <th>Categoría</th>
+        <th>Estado</th>
+        <th>Hora</th>
+      </tr>
+    </thead>
+    <tbody id="tickets-body">
+      <tr><td colspan="6" class="empty">Aún no se generaron tickets.</td></tr>
+    </tbody>
+  </table>
+</details>
+
+<script>
+  // ─── BASE DE DATOS (CSV en /bd) ──────────────────────────────────────────
+  let EMPLEADOS = [];
+  let CATEGORIAS = [];
+  let TICKETS = [];
+  let ticketCounter = 100;
+
+  // ─── MÁQUINA DE ESTADOS ───────────────────────────────────────────────────
+  // Controla en qué paso del proceso se encuentra el usuario
+  const STATE = {
+    step: "INICIO",      // INICIO | PEDIR_LEGAJO | PEDIR_CATEGORIA |
+                         // MOSTRAR_PASOS | CONFIRMAR_RESOLUCION | FIN
+    employee: null,
+    category: null,
+    inputAttempts: 0,
+  };
+
+  // ─── REFERENCIAS AL DOM ───────────────────────────────────────────────────
+  const chat     = document.getElementById("chat");
+  const input    = document.getElementById("user-input");
+  const sendBtn  = document.getElementById("send-btn");
+  const tbody    = document.getElementById("tickets-body");
+
+  // ─── UTILIDADES ───────────────────────────────────────────────────────────
+  function parseCSVLine(line) {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') {
+        inQuotes = !inQuotes;
+      } else if (c === "," && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += c;
+      }
+    }
+
+    result.push(current.trim());
+    return result;
+  }
+
+  function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/);
+    if (lines.length === 0) return [];
+
+    const headers = parseCSVLine(lines[0]);
+    return lines.slice(1)
+      .filter(line => line.trim())
+      .map(line => {
+        const values = parseCSVLine(line);
+        const row = {};
+        headers.forEach((h, i) => { row[h] = values[i] ?? ""; });
+        return row;
+      });
+  }
+
+  async function loadData() {
+    try {
+      const [empRes, catRes, tickRes] = await Promise.all([
+        fetch("bd/empleados.csv"),
+        fetch("bd/categorias.csv"),
+        fetch("bd/tickets.csv"),
+      ]);
+
+      EMPLEADOS = parseCSV(await empRes.text()).map(r => ({
+        legajo: r.legajo,
+        nombre: r.nombre,
+        area: r.area,
+      }));
+
+      CATEGORIAS = parseCSV(await catRes.text()).map(r => ({
+        id: r.id,
+        label: r.label,
+        steps: r.pasos.split("|"),
+      }));
+
+      TICKETS = parseCSV(await tickRes.text()).map(r => ({
+        id: Number(r.id),
+        legajo: r.legajo,
+        nombre: r.nombre,
+        area: r.area,
+        categoria: r.categoria,
+        estado: r.estado,
+        hora: r.hora,
+      }));
+
+      if (TICKETS.length > 0) {
+        ticketCounter = Math.max(...TICKETS.map(t => t.id));
+        tbody.innerHTML = "";
+        TICKETS.forEach(updateTicketsTable);
+      }
+    } catch (err) {
+      addMsg("bot", "⚠️ No se pudieron cargar los CSV. Ejecutá <strong>python servidor.py</strong> y abrí <strong>http://localhost:8000</strong>");
+      console.error(err);
+      return;
+    }
+
+    setTimeout(startFlow, 500);
+  }
+
+  function getTime() {
+    return new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function scrollToBottom() {
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // Agrega un mensaje al chat (bot o usuario)
+  function addMsg(who, htmlContent) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg " + who;
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = htmlContent;
+
+    const time = document.createElement("div");
+    time.className = "msg-time";
+    time.textContent = getTime();
+
+    wrapper.appendChild(bubble);
+    wrapper.appendChild(time);
+    chat.appendChild(wrapper);
+    scrollToBottom();
+    return wrapper;
+  }
+
+  // Muestra botones de opciones debajo del último mensaje del bot
+  function addOptions(options, callback) {
+    const row = document.createElement("div");
+    row.className = "options-row";
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        // Deshabilitar todos los botones al elegir
+        row.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+        addMsg("user", opt.label);
+        setTimeout(() => callback(opt), 400);
+      };
+      row.appendChild(btn);
+    });
+
+    // Agregar los botones al último mensaje del bot
+    const lastMsg = chat.lastElementChild;
+    if (lastMsg) lastMsg.appendChild(row);
+    scrollToBottom();
+  }
+
+  // Simula el efecto de "escribiendo..." antes de responder
+  function showTyping(callback, delay = 900) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg bot";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble typing";
+    [1,2,3].forEach(() => {
+      const s = document.createElement("span");
+      bubble.appendChild(s);
+    });
+    wrapper.appendChild(bubble);
+    chat.appendChild(wrapper);
+    scrollToBottom();
+    setTimeout(() => {
+      chat.removeChild(wrapper);
+      callback();
+    }, delay);
+  }
+
+  // Shortcut: typing + mensaje del bot
+  function botSay(html, callback, delay = 900) {
+    showTyping(() => {
+      addMsg("bot", html);
+      if (callback) setTimeout(callback, 300);
+    }, delay);
+  }
+
+  // ─── ACTUALIZACIÓN DE LA TABLA DE TICKETS (BD VISUAL) ────────────────────
+  function updateTicketsTable(ticket) {
+    // Quitar mensaje "sin tickets"
+    const empty = tbody.querySelector(".empty");
+    if (empty) empty.parentElement.remove();
+
+    const badgeClass = ticket.estado === "Resuelto" ? "badge-green" : "badge-amber";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>#${ticket.id}</strong></td>
+      <td>${ticket.nombre}</td>
+      <td>${ticket.area}</td>
+      <td>${ticket.categoria}</td>
+      <td><span class="badge ${badgeClass}">${ticket.estado}</span></td>
+      <td>${ticket.hora}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // Genera el HTML del ticket para mostrar en el chat
+  function makeTicketCardHTML(ticket) {
+    const badgeClass = ticket.estado === "Resuelto" ? "badge-green" : "badge-amber";
+    return `
+      <div class="ticket-card">
+        <div class="tk-row"><span class="tk-label">N° Ticket</span><span class="tk-val">#${ticket.id}</span></div>
+        <div class="tk-row"><span class="tk-label">Empleado</span><span class="tk-val">${ticket.nombre}</span></div>
+        <div class="tk-row"><span class="tk-label">Área</span><span class="tk-val">${ticket.area}</span></div>
+        <div class="tk-row"><span class="tk-label">Categoría</span><span class="tk-val">${ticket.categoria}</span></div>
+        <div class="tk-row"><span class="tk-label">Estado</span><span class="tk-val"><span class="badge ${badgeClass}">${ticket.estado}</span></span></div>
+        <div class="tk-row"><span class="tk-label">Hora</span><span class="tk-val">${ticket.hora}</span></div>
+      </div>
+    `;
+  }
+
+  // ─── FLUJO PRINCIPAL ──────────────────────────────────────────────────────
+
+  function startFlow() {
+    STATE.step = "PEDIR_LEGAJO";
+    STATE.inputAttempts = 0;
+    botSay("👋 ¡Hola! Soy el asistente de soporte IT. Estoy acá para ayudarte a resolver tu problema técnico.", () => {
+      botSay("Para comenzar, ingresá tu <strong>número de legajo</strong>:");
+    });
+  }
+
+  // GATEWAY 1: Validación de legajo
+  function handleLegajo(val) {
+    const emp = EMPLEADOS.find(e => e.legajo === val.trim());
+
+    if (!emp) {
+      STATE.inputAttempts++;
+
+      // Camino infeliz: 3 intentos fallidos → derivar a interno
+      if (STATE.inputAttempts >= 3) {
+        STATE.step = "FIN";
+        botSay("⚠️ Realizaste demasiados intentos fallidos.<br>Por favor contactá al área de IT directamente al <strong>interno 210</strong>.");
+        return;
+      }
+
+      const legajosPrueba = EMPLEADOS.map(e => e.legajo).join(", ");
+      botSay(`❌ El legajo <strong>${val}</strong> no está registrado.<br>Verificá el número e intentá nuevamente. (Intento ${STATE.inputAttempts}/3)<br><br><em>Legajos de prueba: ${legajosPrueba}</em>`);
+      return;
+    }
+
+    // Legajo válido → continuar
+    STATE.employee = emp;
+    STATE.inputAttempts = 0;
+    STATE.step = "PEDIR_CATEGORIA";
+
+    botSay(`✅ ¡Hola, <strong>${emp.nombre}</strong>! Te encontré en el sistema (Área: ${emp.area}).<br>¿Cuál es el tipo de problema que tenés?`, () => {
+      showTyping(() => {
+        addMsg("bot", "Seleccioná una categoría:");
+        addOptions(
+          CATEGORIAS.map(c => ({ label: c.label, id: c.id })),
+          (opt) => {
+            STATE.category = CATEGORIAS.find(c => c.id === opt.id);
+            STATE.step = "MOSTRAR_PASOS";
+            showSteps();
+          }
+        );
+      }, 500);
+    });
+  }
+
+  function showSteps() {
+    const cat = STATE.category;
+    const stepsHTML = cat.steps.map((s, i) => `<strong>${i+1}.</strong> ${s}`).join("<br>");
+
+    botSay(`🔧 Para problemas de <strong>${cat.label}</strong>, seguí estos pasos:<br><br>${stepsHTML}`, () => {
+      STATE.step = "CONFIRMAR_RESOLUCION";
+      showTyping(() => {
+        addMsg("bot", "¿Pudiste resolver el problema siguiendo estos pasos?");
+        addOptions(
+          [
+            { label: "✅ Sí, se resolvió" },
+            { label: "❌ No, sigue el problema" }
+          ],
+          (opt) => {
+            if (opt.label.includes("Sí")) {
+              resolveTicket("Resuelto");
+            } else {
+              resolveTicket("Escalado");
+            }
+          }
+        );
+      }, 600);
+    });
+  }
+
+  // GATEWAY 2: ¿Se resolvió? → genera ticket y lo guarda en tickets.csv
+  async function resolveTicket(estado) {
+    ticketCounter++;
+    const ticket = {
+      id:        ticketCounter,
+      legajo:    STATE.employee.legajo,
+      nombre:    STATE.employee.nombre,
+      area:      STATE.employee.area,
+      categoria: STATE.category.label,
+      estado:    estado,
+      hora:      getTime(),
+    };
+
+    try {
+      const res = await fetch("/api/ticket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ticket),
+      });
+      if (!res.ok) throw new Error("Error al guardar");
+    } catch (err) {
+      ticketCounter--;
+      botSay("⚠️ No se pudo guardar el ticket. Verificá que <strong>servidor.py</strong> esté corriendo.");
+      console.error(err);
+      return;
+    }
+
+    TICKETS.push(ticket);
+    updateTicketsTable(ticket);
+
+    STATE.step = "FIN";
+
+    if (estado === "Resuelto") {
+      botSay(
+        "🎉 ¡Excelente! Me alegra que se haya resuelto.<br>Registré el siguiente ticket:" + makeTicketCardHTML(ticket),
+        () => {
+          botSay("¿Necesitás ayuda con otro problema?", () => {
+            addOptions(
+              [{ label: "🔄 Sí, nuevo problema" }, { label: "👋 No, gracias" }],
+              (opt) => {
+                if (opt.label.includes("nuevo")) {
+                  resetFlow();
+                } else {
+                  botSay("¡Hasta luego! Si necesitás más ayuda, estoy acá. 😊");
+                }
+              }
+            );
+          });
+        }
+      );
+    } else {
+      botSay(
+        "📋 Entendido. Escalé tu caso a un técnico. Registré el siguiente ticket:" + makeTicketCardHTML(ticket),
+        () => {
+          botSay(`⏱️ Un técnico de IT se comunicará con vos en <strong>menos de 2 horas</strong> al área de <strong>${STATE.employee.area}</strong>.<br>¡Gracias por tu paciencia!`);
+        }
+      );
+    }
+  }
+
+  function resetFlow() {
+    STATE.step = "INICIO";
+    STATE.employee = null;
+    STATE.category = null;
+    STATE.inputAttempts = 0;
+    startFlow();
+  }
+
+  // ─── MANEJO DE INPUT DEL USUARIO ─────────────────────────────────────────
+  function handleInput() {
+    const val = input.value.trim();
+    if (!val) return;
+
+    // Camino infeliz: el proceso ya terminó
+    if (STATE.step === "FIN") {
+      addMsg("user", val);
+      input.value = "";
+      botSay("Esta conversación ya finalizó. Recargá la página para iniciar una nueva consulta.");
+      return;
+    }
+
+    // Solo aceptar texto libre en el paso de legajo
+    if (STATE.step === "PEDIR_LEGAJO") {
+      addMsg("user", val);
+      input.value = "";
+      showTyping(() => handleLegajo(val), 700);
+      return;
+    }
+
+    // En cualquier otro paso, el input debe hacerse por botones
+    if (["PEDIR_CATEGORIA", "MOSTRAR_PASOS", "CONFIRMAR_RESOLUCION"].includes(STATE.step)) {
+      addMsg("user", val);
+      input.value = "";
+      botSay("Por favor usá los botones para seleccionar una opción. 👆");
+      return;
+    }
+
+    input.value = "";
+  }
+
+  // ─── EVENTOS ─────────────────────────────────────────────────────────────
+  input.addEventListener("keydown", e => { if (e.key === "Enter") handleInput(); });
+  sendBtn.addEventListener("click", handleInput);
+
+  // Cargar CSV y arrancar el bot
+  loadData();
+</script>
+</body>
+</html>

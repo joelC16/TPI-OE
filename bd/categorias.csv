@@ -1,0 +1,5 @@
+id,label,pasos
+1,PC / Hardware,"Verificá que todos los cables estén bien conectados.|Intentá reiniciar el equipo completamente.|Si el equipo no enciende, verificá que la zapatilla esté activada."
+2,Conectividad / Internet,"Reiniciá el router: desenchufalo 30 segundos y volvé a enchufarlo.|Verificá que el cable de red esté conectado o que el WiFi esté activo.|Probá abrir otra página para descartar que sea solo ese sitio."
+3,Impresora,"Verificá que la impresora esté encendida y conectada al equipo.|Cancelá todos los trabajos pendientes desde el panel de control.|Apagá la impresora, esperá 10 segundos y volvé a encenderla."
+4,Software / Aplicaciones,"Cerrá completamente la aplicación y volvé a abrirla.|Verificá que la aplicación esté actualizada a la última versión.|Reiniciá el equipo e intentá nuevamente."

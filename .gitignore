@@ -1,0 +1,13 @@
+# Material de cursada (no forma parte del entregable)
+Unidad *.pdf
+TPI OE-TUPaD*.pdf
+Tuto Git+GitHub.pdf
+Redes - Semana 2 - Actividad 1.pdf
+
+# Temporales de extracción
+si_extract.txt
+tpi_extract.txt
+
+# Entorno / credenciales
+.env
+.env.*
